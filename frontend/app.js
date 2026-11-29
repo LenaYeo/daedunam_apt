@@ -238,10 +238,12 @@ const openForm = (title, fields, category) => {
   syncWhen();
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!form.reportValidity()) return;
-    const { email, trap, message, ...answers } = Object.fromEntries(new FormData(form));
     const btn = form.querySelector('[type="submit"]');
     const st = form.querySelector(".form-status");
+    const emailEl = form.querySelector('[name="email"]');
+    if (emailEl && !emailEl.value.trim()) { st.className = "form-status err"; st.textContent = "이메일 주소를 입력해 주세요."; emailEl.focus(); return; }
+    if (!form.reportValidity()) { st.className = "form-status err"; st.textContent = "필수 항목을 모두 작성해 주세요."; return; }
+    const { email, trap, message, ...answers } = Object.fromEntries(new FormData(form));
     btn.disabled = true; st.className = "form-status"; st.textContent = "보내는 중…";
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" },
