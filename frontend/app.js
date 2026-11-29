@@ -198,150 +198,11 @@ if ($("#map")) {
   loadVideos();
 }
 
-// ---- 무료 상담 (index.html) ----
-if ($("#free-form")) {
-const STEPS = [
-  { title: "신청 정보", fields: [
-    { l: "상담 유형", name: "category", t: "select", o: ["단지 추천", "정책·대출 상담", "매수 시기·시장 상황", "임장 요청", "기타"], req: 1 },
-    { l: "이메일", name: "email", t: "email", ph: "you@example.com", req: 1, ac: "email" },
-  ] },
-  { title: "인적 사항", fields: [
-    { l: "남자 나이 (만)", t: "number", ph: "만 나이" },
-    { l: "여자 나이 (만)", t: "number", ph: "만 나이" },
-    { l: "거주 지역", ph: "역 이름 / 단지명  예) 답십리역, 답십리파크자이" },
-    { l: "거주 형태", t: "select", o: ["월세", "전세", "매매"] },
-    { l: "계약 만료일", ph: "예) 2027.02", when: "거주 형태=월세|전세" },
-    { l: "가구원 수", t: "number", ph: "예) 3" },
-    { l: "자녀 유무", t: "select", o: ["무", "유"] },
-    { l: "자녀 성별·나이", ph: "예) 남아 3세", when: "자녀 유무=유" },
-    { l: "맞벌이 유무", t: "select", o: ["맞벌이", "외벌이"] },
-    { l: "향후 결혼/출산 계획", ph: "예) 2년 내 출산 계획" },
-  ] },
-  { title: "소득 및 자산", fields: [
-    { l: "월 소득 (합산 세후)", ph: "예) 800만원" },
-    { l: "저축 가능액 (주담대 포함)", ph: "예) 400만원" },
-    { l: "가용현금 (대출 포함, 합산)", ph: "부대비용 제외  예) 12~13억" },
-  ] },
-  { title: "주택 매수 조건", fields: [
-    { l: "남편 직장 지역", ph: "예) 여의도" },
-    { l: "아내 직장 지역", ph: "예) 합정" },
-    { l: "희망지역(단지) 1순위", ph: "지하철역 / 단지명  예) 구로구 구로현대" },
-    { l: "희망지역(단지) 2순위", ph: "예) 신도림역 태영데시앙" },
-    { l: "희망지역(단지) 3순위", ph: "있다면 기재" },
-    { l: "희망 평형", ph: "예) 59 선호, 입지 좋다면 49 가능 (49/59/84)" },
-    { l: "상담 내용", name: "message", t: "textarea", ph: "예) 지금 매수해도 될지, 받을 수 있는 대출이 있는지 궁금합니다." },
-  ] },
-  { title: "구독 확인", fields: [
-    { l: "네이버 이웃추가 ID", ph: "세 곳 중 1개 이상 입력해 주세요", grp: "sub" },
-    { l: "Threads 계정 ID", ph: "세 곳 중 1개 이상 입력해 주세요", grp: "sub" },
-    { l: "Youtube 계정 ID", ph: "세 곳 중 1개 이상 입력해 주세요", grp: "sub" },
-  ] },
-];
-
-const form = $("#free-form");
-const status = $("#free-status");
-let step = 0;
-
-const fieldHTML = (f) => {
-  const n = f.name || f.l;
-  const attrs = `name="${n}"${f.req ? " required" : ""}${f.ph ? ` placeholder="${f.ph}"` : ""}${f.ac ? ` autocomplete="${f.ac}"` : ' autocomplete="off"'} maxlength="${f.t === "textarea" ? 3000 : 254}"`;
-  const input = f.t === "select" ? `<select name="${n}"${f.req ? " required" : ""}>${f.req ? "" : '<option value="">선택 안 함</option>'}${f.o.map((o) => `<option>${o}</option>`).join("")}</select>`
-    : f.t === "textarea" ? `<textarea ${attrs}></textarea>`
-    : `<input type="${f.t || "text"}" ${f.t === "number" ? 'inputmode="numeric" min="0" max="999" ' : ""}${attrs}>`;
-  return `<label>${f.l}${f.req ? ' <span class="opt">필수</span>' : ""}${input}</label>`;
-};
-const FIELDS = STEPS.flatMap((s) => s.fields.map((f) => ({ ...f, sec: s.title })));
-const PAGES = FIELDS.reduce((acc, f) => {
-  const last = acc[acc.length - 1];
-  if (f.grp && last && last[0].grp === f.grp) last.push(f);
-  else acc.push([f]);
-  return acc;
-}, []);
-$("#steps").innerHTML = PAGES.map((p) => `<fieldset class="step" hidden>${p.map(fieldHTML).join("")}</fieldset>`).join("");
-const panels = [...document.querySelectorAll(".step")];
-const ctls = (i) => [...panels[i].querySelectorAll("input,select,textarea")];
-
-const on = (p) => {
-  if (!p[0].when) return true;
-  const [k, v] = p[0].when.split("=");
-  return v.split("|").includes(form.elements[k].value);
-};
-const syncWhen = () => PAGES.forEach((p, i) => { if (p[0].when) ctls(i).forEach((c) => (c.disabled = !on(p))); });
-form.addEventListener("change", syncWhen);
-
-const move = (i, d) => { do i += d; while (PAGES[i] && !on(PAGES[i])); return i; };
-const isLast = () => move(step, 1) >= PAGES.length;
-
-const refresh = () => {
-  const skip = !PAGES[step].some((f) => f.req) && ctls(step).every((c) => !c.value.trim());
-  $("#step-next").textContent = skip ? "건너뛰기" : "다음";
-};
-const show = (i, focus = true) => {
-  step = i;
-  panels.forEach((p, k) => (p.hidden = k !== i));
-  const total = PAGES.filter(on).length, pos = PAGES.slice(0, i + 1).filter(on).length;
-  $("#step-label").textContent = `${PAGES[i][0].sec} · ${pos} / ${total}`;
-  $("#progress").style.width = `${(pos / total) * 100}%`;
-  $("#step-prev").hidden = move(i, -1) < 0;
-  $("#step-next").hidden = isLast();
-  $("#step-submit").hidden = !isLast();
-  refresh();
-  if (focus) ctls(i)[0].focus({ preventScroll: true });
-};
-const stepValid = () => ctls(step).every((c) => c.disabled || c.reportValidity());
-const next = () => stepValid() && show(move(step, 1));
-
-form.addEventListener("input", refresh);
-form.addEventListener("change", refresh);
-$("#step-prev").addEventListener("click", () => show(move(step, -1)));
-$("#step-next").addEventListener("click", next);
-syncWhen();
-show(0, false);
-
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!isLast()) return next();
-  if (!stepValid()) return;
-  const sub = PAGES.findIndex((p) => p[0].grp === "sub");
-  if (ctls(sub).every((c) => !c.value.trim())) {
-    show(sub);
-    status.className = "form-status err";
-    status.textContent = "구독 확인을 위해 네이버·Threads·Youtube 중 1개 이상의 ID를 입력해 주세요.";
-    return;
-  }
-  status.textContent = "";
-  const { category, email, message, trap, ...answers } = Object.fromEntries(new FormData(form));
-  const btn = $("#step-submit");
-  btn.disabled = true; status.className = "form-status"; status.textContent = "보내는 중…";
-  try {
-    const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ category, email, message, trap, answers }) });
-    if (!res.ok) throw new Error(res.status);
-    form.reset(); syncWhen(); show(0, false);
-    status.className = "form-status ok";
-    status.textContent = "상담 신청이 접수되었습니다. 구독 확인 후 남겨주신 이메일로 답장 드리겠습니다.";
-  } catch {
-    status.className = "form-status err";
-    status.textContent = "전송에 실패했습니다. 입력하신 내용을 확인한 뒤 다시 시도해 주시기 바랍니다.";
-  } finally { btn.disabled = false; }
-});
-}
-
-// ---- 유료 상담 (index.html) ----
-if ($("#tiers")) {
-const TIERS = [
-  { id: "basic", name: "기본 상담", items: ["예산에 맞는 단지 추천", "텔레그램 커뮤니티 입장", "카카오톡 Q&A"],
-    extra: [{ l: "희망 금액대", ph: "예) 7~9억" }] },
-  { id: "recommend", name: "재개발 재건축 단지 추천", items: ["금액대별 맞춤 매물 3개 추천", "카톡방 Q&A (2주간 운영, 임장부터 매수까지)", "대두남 텔레그램 커뮤니티 입장"],
-    extra: [{ l: "희망 지역 1순위", ph: "예) 구로구 구로현대", req: 1 }, { l: "희망 지역 2순위", ph: "예) 신도림역 태영데시앙" }, { l: "희망 평형", ph: "예) 59㎡ (49/59/84)" }] },
-  { id: "fullcare", name: "풀케어", badge: "추천", items: ["전담 2:1 채팅 상담", "맞춤 단지 추천", "텔레그램 커뮤니티 입장", "가계부 · 재무 설계"],
-    extra: [{ l: "월 소득 (합산 세후)", ph: "예) 800만원" }, { l: "자녀 유무", t: "select", o: ["무", "유"] }, { l: "상세 상담 내용", t: "textarea", ph: "원하시는 내용을 자세히 적어주세요" }] },
-];
-const COMMON = [
-  { l: "이메일", name: "email", t: "email", ph: "you@example.com", req: 1, ac: "email" },
-  { l: "성별", t: "select", o: ["남성", "여성"] },
-  { l: "거주 지역", ph: "예) 답십리역, 마포구" },
-];
+// ---- 모달 공용 ----
+if ($("#paid-modal")) {
+const closeModal = () => { $("#paid-modal").hidden = true; document.body.style.overflow = ""; $("#modal-body").innerHTML = ""; };
+$("#modal-close").addEventListener("click", closeModal);
+$("#paid-modal").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal(); });
 
 const fld = (f) => {
   const n = f.name || f.l;
@@ -349,56 +210,120 @@ const fld = (f) => {
   const ph = f.ph ? ` placeholder="${f.ph}"` : "";
   const ac = f.ac ? ` autocomplete="${f.ac}"` : "";
   const mx = f.t === "textarea" ? 3000 : 254;
-  if (f.t === "select") return `<label>${f.l}${f.req ? ' <span class="opt">필수</span>' : ""}<select name="${n}"${rq}>${f.req ? "" : '<option value="">선택 안 함</option>'}${f.o.map((o) => `<option>${o}</option>`).join("")}</select></label>`;
-  if (f.t === "textarea") return `<label>${f.l}<textarea name="${n}"${ph}${rq} maxlength="${mx}"></textarea></label>`;
-  return `<label>${f.l}${f.req ? ' <span class="opt">필수</span>' : ""}<input type="${f.t || "text"}" name="${n}"${ph}${rq}${ac} maxlength="${mx}"></label>`;
+  const w = f.when ? ` data-when="${f.when}"` : "";
+  if (f.t === "select") return `<label${w}>${f.l}${f.req ? ' <span class="opt">필수</span>' : ""}<select name="${n}"${rq}>${f.req ? "" : '<option value="">선택 안 함</option>'}${f.o.map((o) => `<option>${o}</option>`).join("")}</select></label>`;
+  if (f.t === "textarea") return `<label${w}>${f.l}<textarea name="${n}"${ph}${rq} maxlength="${mx}"></textarea></label>`;
+  return `<label${w}>${f.l}${f.req ? ' <span class="opt">필수</span>' : ""}<input type="${f.t || "text"}" name="${n}"${ph}${rq}${ac} maxlength="${mx}"></label>`;
 };
 
-const formHTML = (tier) => `<form class="form paid-form" novalidate>
-  ${[...COMMON, ...tier.extra].map(fld).join("")}
-  <input type="text" name="trap" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" readonly>
-  <button type="submit" class="btn btn-primary">신청하기</button>
-  <p class="form-status" role="status"></p>
-</form>`;
-
-const tierHTML = (t) => `<div class="tier${t.badge ? " tier-pop" : ""}" data-tier="${t.id}">
-  ${t.badge ? `<span class="tier-badge">${t.badge}</span>` : ""}
-  <div class="tier-head"><span class="tier-name">${t.name}</span></div>
-  <ul class="tier-list">${t.items.map((i) => `<li>${i}</li>`).join("")}</ul>
-  <button class="btn-tier${t.badge ? " primary" : ""}">상담 신청</button>
-</div>`;
-
-const wrap = $("#tiers");
-wrap.innerHTML = TIERS.map(tierHTML).join("");
-wrap.querySelectorAll(".btn-tier").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const tier = TIERS.find((t) => t.id === btn.closest(".tier").dataset.tier);
-    $("#modal-title").textContent = tier.name + " 상담 신청";
-    $("#modal-body").innerHTML = formHTML(tier);
-    $("#paid-modal").hidden = false;
-    document.body.style.overflow = "hidden";
-    const form = $("#modal-body").querySelector("form");
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!form.reportValidity()) return;
-      const { email, trap, ...answers } = Object.fromEntries(new FormData(form));
-      answers["상담 티어"] = tier.name;
-      const btn = form.querySelector('[type="submit"]');
-      const st = form.querySelector(".form-status");
-      btn.disabled = true; st.className = "form-status"; st.textContent = "보내는 중…";
-      try {
-        const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, trap, category: "기타", message: `[${tier.name}]`, answers }) });
-        if (!res.ok) throw new Error(res.status);
-        form.reset(); st.className = "form-status ok"; st.textContent = "상담 신청이 접수되었습니다.";
-      } catch { st.className = "form-status err"; st.textContent = "전송에 실패했습니다. 다시 시도해 주세요.";
-      } finally { btn.disabled = false; }
-    });
-    form.elements[0].focus({ preventScroll: true });
+const openForm = (title, fields, category) => {
+  $("#modal-title").textContent = title;
+  $("#modal-body").innerHTML = `<form class="form paid-form" novalidate>
+    ${fields.map(fld).join("")}
+    <input type="text" name="trap" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" readonly>
+    <button type="submit" class="btn btn-primary">신청하기</button>
+    <p class="form-status" role="status"></p>
+  </form>`;
+  $("#paid-modal").hidden = false;
+  document.body.style.overflow = "hidden";
+  const form = $("#modal-body").querySelector("form");
+  // 조건부 필드 표시/숨김
+  const syncWhen = () => form.querySelectorAll("[data-when]").forEach((el) => {
+    const [k, vals] = el.dataset.when.split("=");
+    const vis = vals.split("|").includes(form.elements[k]?.value);
+    el.hidden = !vis;
+    el.querySelectorAll("input,select,textarea").forEach((c) => (c.disabled = !vis));
   });
-});
+  form.addEventListener("change", syncWhen);
+  syncWhen();
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const { email, trap, message, ...answers } = Object.fromEntries(new FormData(form));
+    const btn = form.querySelector('[type="submit"]');
+    const st = form.querySelector(".form-status");
+    btn.disabled = true; st.className = "form-status"; st.textContent = "보내는 중…";
+    try {
+      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, trap, category, message: message || "", answers }) });
+      if (!res.ok) throw new Error(res.status);
+      form.reset(); st.className = "form-status ok"; st.textContent = "상담 신청이 접수되었습니다.";
+    } catch { st.className = "form-status err"; st.textContent = "전송에 실패했습니다. 다시 시도해 주세요.";
+    } finally { btn.disabled = false; }
+  });
+  form.elements[0].focus({ preventScroll: true });
+};
 
-const closeModal = () => { $("#paid-modal").hidden = true; document.body.style.overflow = ""; $("#modal-body").innerHTML = ""; };
-$("#modal-close").addEventListener("click", closeModal);
-$("#paid-modal").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal(); });
+// ---- 무료 상담 모달 ----
+if ($("#free-open")) {
+  const FREE_FIELDS = [
+    { l: "이메일", name: "email", t: "email", ph: "you@example.com", req: 1, ac: "email" },
+    { l: "가구 형태", name: "household", t: "select", o: ["1인 가구", "예비 부부", "기혼"], req: 1 },
+    // 1인 가구
+    { l: "성별", t: "select", o: ["남성", "여성"], when: "household=1인 가구" },
+    { l: "나이 (만)", t: "number", ph: "만 나이", when: "household=1인 가구" },
+    // 예비 부부 · 기혼
+    { l: "남자 나이 (만)", t: "number", ph: "만 나이", when: "household=예비 부부|기혼" },
+    { l: "여자 나이 (만)", t: "number", ph: "만 나이", when: "household=예비 부부|기혼" },
+    // 기혼만
+    { l: "가구원 수", t: "number", ph: "예) 3", when: "household=기혼" },
+    { l: "자녀 유무", t: "select", o: ["무", "유"], when: "household=기혼" },
+    // 공통
+    { l: "거주 지역", ph: "예) 답십리역, 마포구" },
+    { l: "거주 형태", t: "select", o: ["월세", "전세", "매매"] },
+    { l: "월 소득 (합산 세후)", ph: "예) 800만원" },
+    { l: "가용현금 (대출 포함, 합산)", ph: "부대비용 제외  예) 12~13억" },
+    { l: "희망지역 1순위", ph: "예) 구로구 구로현대" },
+    { l: "희망지역 2순위", ph: "예) 신도림역 태영데시앙" },
+    { l: "희망지역 3순위", ph: "있다면 기재" },
+    { l: "희망 평형", ph: "예) 59㎡ (49/59/84)" },
+    { l: "상담 내용", name: "message", t: "textarea", ph: "궁금한 내용을 자세히 적어주세요" },
+  ];
+  $("#free-open").addEventListener("click", () => openForm("무료 상담 신청", FREE_FIELDS, "단지 추천"));
+}
+
+// ---- 유료 상담 (구글 폼 연결) ----
+if ($("#tiers")) {
+  let PAID_MODE = "form";
+  const PAID_DESC = { form: "구글 폼을 통해 상세 설문을 작성해 주세요.", kakao: "오픈카톡으로 바로 상담을 시작하세요." };
+  document.querySelectorAll(".paid-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      PAID_MODE = tab.dataset.tab;
+      document.querySelectorAll(".paid-tab").forEach((t) => { t.classList.toggle("active", t === tab); t.setAttribute("aria-selected", t === tab); });
+      if ($("#paid-desc")) $("#paid-desc").textContent = PAID_DESC[PAID_MODE];
+    });
+  });
+  const TIERS = [
+    { id: "basic", name: "기본 상담", items: ["개인별 자산, 상황 기반 맞춤 단지 추천", "보유주택 및 자산현황 기반 갈아타기 전략 수립", "대두남 오픈카톡 부동산 토크방 입장"],
+      form: "https://docs.google.com/forms/d/e/1FAIpQLSfA6HwSehcnO6Dx7AHGilhDxAtzRRNDKrEeDDqumMNMn2wC5A/viewform?usp=publish-editor",
+      kakao: "https://open.kakao.com/o/gVkfk4Yi" },
+    { id: "recommend", name: "재개발 재건축 단지 추천", items: ["재/재 단계별 맞춤 매물 추천", "2주간 카카오톡 Q&A, 임장부터 매수까지 온라인 동행", "대두남 오픈카톡 부동산 토크방 입장"],
+      form: "https://docs.google.com/forms/d/e/1FAIpQLSfA6HwSehcnO6Dx7AHGilhDxAtzRRNDKrEeDDqumMNMn2wC5A/viewform?usp=publish-editor",
+      kakao: "https://open.kakao.com/o/gVkfk4Yi" },
+    { id: "fullcare", name: "대두남 풀케어", badge: "추천", items: ["전담 2:1 화상/대면 상담", "임장부터 실제 계약까지 풀케어", "가계부/재무설계 플랜", "대두남 오픈카톡 부동산 토크방 입장"],
+      form: "https://docs.google.com/forms/d/e/1FAIpQLSfA6HwSehcnO6Dx7AHGilhDxAtzRRNDKrEeDDqumMNMn2wC5A/viewform?usp=publish-editor",
+      kakao: "https://open.kakao.com/o/gVkfk4Yi" },
+  ];
+
+  const tierHTML = (t) => `<div class="tier${t.badge ? " tier-pop" : ""}" data-tier="${t.id}">
+    ${t.badge ? `<span class="tier-badge">${t.badge}</span>` : ""}
+    <div class="tier-head"><span class="tier-name">${t.name}</span></div>
+    <ul class="tier-list">${t.items.map((i) => `<li>${i}</li>`).join("")}</ul>
+    <button class="btn-tier${t.badge ? " primary" : ""}">상담 신청</button>
+  </div>`;
+
+  const wrap = $("#tiers");
+  wrap.innerHTML = TIERS.map(tierHTML).join("");
+  wrap.querySelectorAll(".btn-tier").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tier = TIERS.find((t) => t.id === btn.closest(".tier").dataset.tier);
+      // 텔레그램 알림 (비동기, 실패해도 무시)
+      fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tier: tier.name }) }).catch(() => {});
+      // 구글 폼 or 오픈카톡 연결
+      const url = tier[PAID_MODE];
+      if (url) window.open(url, "_blank");
+    });
+  });
+}
 }

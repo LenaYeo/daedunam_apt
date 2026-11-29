@@ -116,6 +116,28 @@ def send_telegram(c: Contact) -> None:
         # ponytail: 텔레그램 실패는 치명적이지 않으므로 에러를 삼킨다. 이메일/시트가 원본 기록.
 
 
+class Notify(BaseModel):
+    tier: str = Field(max_length=100)
+
+
+@app.post("/api/notify")
+def notify(n: Notify):
+    """유료 상담 신청 시 텔레그램 알림만 전송."""
+    token, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
+    if token and chat:
+        text = f"💰 유료 상담 신청\n티어: {n.tier}"
+        body = json.dumps({"chat_id": chat, "text": text}).encode()
+        req = urllib.request.Request(
+            f"https://api.telegram.org/bot{token}/sendMessage", data=body, method="POST",
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            urllib.request.urlopen(req, timeout=10).close()
+        except urllib.error.URLError:
+            pass
+    return {"ok": True}
+
+
 @app.post("/api/contact", status_code=201)
 def contact(c: Contact):
     if not c.trap:  # 봇이면 보내지 않고 성공한 척만 한다
