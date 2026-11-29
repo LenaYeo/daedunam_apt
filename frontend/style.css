@@ -176,6 +176,7 @@ h1, h2, h3 { line-height: 1.25; letter-spacing: -0.02em; margin: 0; }
 .tier-badge { position: absolute; top: -11px; right: 16px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 12px; border-radius: 999px; letter-spacing: .04em; }
 .tier-head { margin-bottom: 14px; }
 .tier-name { font-weight: 800; font-size: 18px; }
+.tier-price { font-size: 28px; font-weight: 800; color: var(--ink); margin-top: 8px; letter-spacing: -0.02em; }
 .tier-list { margin: 0 0 auto; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
 .tier-list li { display: flex; align-items: center; gap: 8px; }
 .tier-list li::before { content: "✓"; flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); font-size: 12px; font-weight: 800; }
