@@ -282,27 +282,15 @@ if ($("#free-open")) {
   $("#free-open").addEventListener("click", () => openForm("무료 상담 신청", FREE_FIELDS, "단지 추천"));
 }
 
-// ---- 유료 상담 (구글 폼 연결) ----
+// ---- 유료 상담 (오픈카톡 연결) ----
 if ($("#tiers")) {
-  let PAID_MODE = "form";
-  const PAID_DESC = { form: "구글 폼을 통해 상세 설문을 작성해 주세요.", kakao: "오픈카톡으로 바로 상담을 시작하세요." };
-  document.querySelectorAll(".paid-tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      PAID_MODE = tab.dataset.tab;
-      document.querySelectorAll(".paid-tab").forEach((t) => { t.classList.toggle("active", t === tab); t.setAttribute("aria-selected", t === tab); });
-      if ($("#paid-desc")) $("#paid-desc").textContent = PAID_DESC[PAID_MODE];
-    });
-  });
   const TIERS = [
     { id: "basic", name: "기본 상담", items: ["개인별 자산, 상황 기반 맞춤 단지 추천", "보유주택 및 자산현황 기반 갈아타기 전략 수립", "대두남 오픈카톡 부동산 토크방 입장"],
-      form: "https://docs.google.com/forms/d/e/1FAIpQLSfA6HwSehcnO6Dx7AHGilhDxAtzRRNDKrEeDDqumMNMn2wC5A/viewform?usp=publish-editor",
-      kakao: "https://open.kakao.com/o/gVkfk4Yi" },
+      url: "https://open.kakao.com/o/gVkfk4Yi" },
     { id: "recommend", name: "재개발 재건축 단지 추천", items: ["재/재 단계별 맞춤 매물 추천", "2주간 카카오톡 Q&A, 임장부터 매수까지 온라인 동행", "대두남 오픈카톡 부동산 토크방 입장"],
-      form: "https://docs.google.com/forms/d/e/1FAIpQLSfA6HwSehcnO6Dx7AHGilhDxAtzRRNDKrEeDDqumMNMn2wC5A/viewform?usp=publish-editor",
-      kakao: "https://open.kakao.com/o/gVkfk4Yi" },
+      url: "https://open.kakao.com/o/gVkfk4Yi" },
     { id: "fullcare", name: "대두남 풀케어", badge: "추천", items: ["전담 2:1 화상/대면 상담", "임장부터 실제 계약까지 풀케어", "가계부/재무설계 플랜", "대두남 오픈카톡 부동산 토크방 입장"],
-      form: "https://docs.google.com/forms/d/e/1FAIpQLSfA6HwSehcnO6Dx7AHGilhDxAtzRRNDKrEeDDqumMNMn2wC5A/viewform?usp=publish-editor",
-      kakao: "https://open.kakao.com/o/gVkfk4Yi" },
+      url: "https://open.kakao.com/o/gVkfk4Yi" },
   ];
 
   const tierHTML = (t) => `<div class="tier${t.badge ? " tier-pop" : ""}" data-tier="${t.id}">
@@ -317,12 +305,9 @@ if ($("#tiers")) {
   wrap.querySelectorAll(".btn-tier").forEach((btn) => {
     btn.addEventListener("click", () => {
       const tier = TIERS.find((t) => t.id === btn.closest(".tier").dataset.tier);
-      // 텔레그램 알림 (비동기, 실패해도 무시)
       fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tier: tier.name }) }).catch(() => {});
-      // 구글 폼 or 오픈카톡 연결
-      const url = tier[PAID_MODE];
-      if (url) window.open(url, "_blank");
+      window.open(tier.url, "_blank");
     });
   });
 }
