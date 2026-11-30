@@ -188,14 +188,18 @@ if ($("#map")) {
     $("#map").replaceChildren(h("p", { class: "map-error" }, "지도를 불러오지 못했습니다. 잠시 후 다시 시도해 주시기 바랍니다."));
   };
 
-  if (window.kakao?.maps?.Map) {
+  const initMap = () => {
     map = new kakao.maps.Map($("#map"), { center: new kakao.maps.LatLng(37.5565, 126.978), level: 8 });
     if (matchMedia("(min-width: 961px)").matches) map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
     addEventListener("resize", () => map.relayout());
+    loadVideos();
+  };
+
+  if (window.kakao?.maps) {
+    kakao.maps.load(initMap);
   } else {
     mapError();
   }
-  loadVideos();
 }
 
 // ---- 모달 공용 ----
