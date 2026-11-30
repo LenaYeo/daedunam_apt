@@ -199,6 +199,7 @@ if ($("#map")) {
     kakao.maps.load(initMap);
   } else {
     mapError();
+    loadVideos();
   }
 }
 
