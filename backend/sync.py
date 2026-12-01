@@ -91,7 +91,8 @@ def main() -> None:
 
     videos = json.loads(VIDEOS_PATH.read_text(encoding="utf-8"))
     known = {v["id"] for v in videos}
-    todo = [f for f in fetch_feed() if f["id"] not in known or f["id"] == args.redo]
+    feed = [f for f in fetch_feed() if "#" not in f["title"]]  # 숏츠 제외 (해시태그 포함 제목)
+    todo = [f for f in feed if f["id"] not in known or f["id"] == args.redo]
     if not todo:
         print("새 영상 없음")
         return
