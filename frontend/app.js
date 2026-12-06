@@ -296,15 +296,15 @@ if ($("#tiers")) {
       url: "https://forms.gle/BEohcGWRqC9zLTGd8" },
     { id: "recommend", name: "재개발 재건축 단지 추천", price: "50,000원", items: ["재/재 단계별 맞춤 매물 추천", "2주간 카카오톡 Q&A, 임장부터 매수까지 온라인 동행"],
       url: "https://forms.gle/Q76JfRfSFTqvPWs96" },
-    { id: "fullcare", name: "대두남 풀케어", badge: "추천", price: "100,000원", items: ["전담 2:1 화상/대면 상담", "임장부터 실제 계약까지 풀케어", "가계부/재무설계 플랜"],
-      url: "https://open.kakao.com/o/gVkfk4Yi" },
+    { id: "fullcare", name: "대두남 풀케어", badge: "준비중", price: "100,000원", items: ["전담 2:1 화상/대면 상담", "임장부터 실제 계약까지 풀케어", "가계부/재무설계 플랜"],
+      url: null },
   ];
 
   const tierHTML = (t) => `<div class="tier${t.badge ? " tier-pop" : ""}" data-tier="${t.id}">
     ${t.badge ? `<span class="tier-badge">${t.badge}</span>` : ""}
     <div class="tier-head"><span class="tier-name">${t.name}</span><div class="tier-price">${t.price}</div></div>
     <ul class="tier-list">${t.items.map((i) => `<li>${i}</li>`).join("")}</ul>
-    <button class="btn-tier${t.badge ? " primary" : ""}">상담 신청</button>
+    <button class="btn-tier${t.badge ? " primary" : ""}"${t.url ? "" : " disabled"}>상담 신청</button>
   </div>`;
 
   const wrap = $("#tiers");
@@ -314,7 +314,7 @@ if ($("#tiers")) {
       const tier = TIERS.find((t) => t.id === btn.closest(".tier").dataset.tier);
       fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tier: tier.name }) }).catch(() => {});
-      window.open(tier.url, "_blank");
+      if (tier.url) window.open(tier.url, "_blank");
     });
   });
 }
