@@ -304,7 +304,7 @@ if ($("#tiers")) {
     ${t.badge ? `<span class="tier-badge">${t.badge}</span>` : ""}
     <div class="tier-head"><span class="tier-name">${t.name}</span><div class="tier-price">${t.price}</div></div>
     <ul class="tier-list">${t.items.map((i) => `<li>${i}</li>`).join("")}</ul>
-    <button class="btn-tier${t.badge ? " primary" : ""}"${t.url ? "" : " disabled"}>상담 신청</button>
+    <button class="btn-tier${t.badge ? " primary" : ""}">상담 신청</button>
   </div>`;
 
   const wrap = $("#tiers");
@@ -315,6 +315,7 @@ if ($("#tiers")) {
       fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tier: tier.name }) }).catch(() => {});
       if (tier.url) window.open(tier.url, "_blank");
+      else alert("준비중입니다.");
     });
   });
 }
