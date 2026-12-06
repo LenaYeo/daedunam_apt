@@ -292,11 +292,11 @@ if ($("#free-open")) {
 // ---- 유료 상담 (오픈카톡 연결) ----
 if ($("#tiers")) {
   const TIERS = [
-    { id: "basic", name: "기본 상담", price: "30,000원", items: ["개인별 자산, 상황 기반 맞춤 단지 추천", "보유주택 및 자산현황 기반 갈아타기 전략 수립", "대두남 오픈카톡 부동산 토크방 입장"],
+    { id: "basic", name: "기본 상담", price: "30,000원", items: ["개인별 자산, 상황 기반 맞춤 단지 추천", "보유주택 및 자산현황 기반 갈아타기 전략 수립"],
       url: "https://open.kakao.com/o/gVkfk4Yi" },
-    { id: "recommend", name: "재개발 재건축 단지 추천", price: "50,000원", items: ["재/재 단계별 맞춤 매물 추천", "2주간 카카오톡 Q&A, 임장부터 매수까지 온라인 동행", "대두남 오픈카톡 부동산 토크방 입장"],
+    { id: "recommend", name: "재개발 재건축 단지 추천", price: "50,000원", items: ["재/재 단계별 맞춤 매물 추천", "2주간 카카오톡 Q&A, 임장부터 매수까지 온라인 동행"],
       url: "https://open.kakao.com/o/gVkfk4Yi" },
-    { id: "fullcare", name: "대두남 풀케어", badge: "추천", price: "100,000원", items: ["전담 2:1 화상/대면 상담", "임장부터 실제 계약까지 풀케어", "가계부/재무설계 플랜", "대두남 오픈카톡 부동산 토크방 입장"],
+    { id: "fullcare", name: "대두남 풀케어", badge: "추천", price: "100,000원", items: ["전담 2:1 화상/대면 상담", "임장부터 실제 계약까지 풀케어", "가계부/재무설계 플랜"],
       url: "https://open.kakao.com/o/gVkfk4Yi" },
   ];
 
